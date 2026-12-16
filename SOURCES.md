@@ -29,3 +29,7 @@ Ces deux URLs seulement sont configurées pour un pilote personnel à faible vol
 - [Aux Trois Koalas](https://www.auxtroiskoalas.fr/contact) : boutique en ligne, retrait à Maîche sur rendez-vous après commande, pas de magasin ouvert au public ; deux fiches testées ont redirigé vers le catalogue ou répondu 404, donc aucun suivi actif.
 
 Fnac propose un [flux catalogue via affiliation](https://www.fnac.com/affiliation/outils), à demander à l'enseigne ; ni l'accès ni la fraîcheur toutes les cinq minutes ni l'inventaire physique n'ont été validés. Ce n'est pas une source active.
+
+### Vérification depuis Netlify (16 décembre 2026 à 15 h 15, heure Paris)
+
+Déploiement production `6b229c976585fa735540876c` : le cron `scan` est déclaré par Netlify toutes les cinq minutes. Le premier passage est confirmé par `/api/stock` à `2026-12-16T14:15:19.185Z`. Les deux références restent `unknown` : la lecture des règles robots depuis la fonction hébergée a été refusée (arrêt du domaine par la politique d'accès). Les deux requêtes produit suivantes n'ont pas été réalisées. Le serveur n'enverra aucune notification de disponibilité pour ces lignes et ne tentera pas de contourner ce refus. Il faut obtenir un accès/flux autorisé et tester un scan côté serveur pour reprendre. Le serveur push, déjà associé à l'iPhone, annonce toujours `ready: true`, clé publique présente. L'interface permet également le contrôle manuel, sans présumer de stock.
