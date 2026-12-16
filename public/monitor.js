@@ -1,0 +1,131 @@
+(() => {
+  "use strict";
+  const $ = sel => document.querySelector(sel);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const norm = s=>String(s??"").normalize("NFKC").toLowerCase().trim();
+  const city = ()=>$('#citySelect')?.value || "Morteau";
+  const safeURL = value => { try { const u=new URL(value);return u.protocol==="https:"?u.href:null; } catch{return null;} };
+  const time = iso => {const t=new Date(iso);return Number.isFinite(t.getTime())?t.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"non vérifiée";};
+  const text = (id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  let snapshot = {enabled:false,rows:[],status:"unavailable"};
+  let pushConfig;
+  let busy = false;
+  const tokenKey="pokestock_push_device_token";
+  const prefs=()=>({city:city(),categories:[]});
+  function message() {
+    if(snapshot.status==="disabled") return "La surveillance serveur n'est pas activée.";
+    if(snapshot.status==="no_sources"||snapshot.status==="invalid_configuration")return "Aucune source marchande vérifiée n’est raccordée.";
+    if(snapshot.status==="pending")return "En attente de la première collecte.";
+    if(snapshot.status==="unavailable")return "Serveur indisponible : aucune disponibilité ne peut être confirmée.";
+    return "Aucun stock local confirmé pour cette sélection. Les données non vérifiables restent inconnues.";
+  }
+  function card(row){
+    const labels={in_stock:["En stock","green"],out_of_stock:["Rupture","red"],unknown:["Non vérifié","gray"]};
+    const [label,color]=labels[row.status]||labels.unknown;
+    const url=safeURL(row.url);
+    return '<div class="card"><div class="card-title"><strong>'+esc(row.product)+'</strong><span class="tag '+color+'">'+label+'</span></div><p class="stock-place">'+esc(row.retailer)+' · '+esc(row.scope==="store"?row.store+" — "+row.city:"Vente en ligne, pas un stock magasin")+'</p><p class="live-timestamp">Vérifié : '+esc(time(row.checkedAt))+'</p>'+(row.error?'<p>'+esc(row.error)+'</p>':'')+(url?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Voir la source officielle ↗</a></p>':'')+'</div>';
+  }
+  function render(){
+    const rows=Array.isArray(snapshot.rows)?snapshot.rows:[];
+    const local=rows.filter(r=>r.scope==="store"&&norm(r.city)===norm(city()));
+    const online=rows.filter(r=>r.scope==="online");
+    const confirmed=local.filter(r=>r.status==="in_stock");
+    const last=snapshot.checkedAt?'<p>Dernière collecte : '+esc(time(snapshot.checkedAt))+'</p>':'';
+    text("#statSources",String(snapshot.sourcesConfigured??0));
+    text("#statConfirmed",snapshot.checkedAt&&snapshot.enabled?String(confirmed.length):"—");
+    text("#scanStatus",snapshot.enabled?"Toutes les 5 minutes":"Serveur à activer");
+    text("#techStatus",snapshot.enabled?"Surveillance serveur":"Non activée");
+    text("#techDetails",message()+(snapshot.checkedAt?" Dernière collecte : "+time(snapshot.checkedAt):""));
+    const home=$("#monitorHome");home.className="live-list"+(local.length?"":" callout");
+    home.innerHTML=local.length?local.map(card).join(""):'<h3>Stock local</h3><p>'+esc(message())+'</p>'+last;
+    const stores=$("#monitorStores");stores.className="live-list";
+    stores.innerHTML='<div class="section-head"><h2>Stocks à '+esc(city())+'</h2></div>'+
+      (local.length?local.map(card).join(""):'<div class="callout"><p>'+esc(message())+'</p></div>')+
+      '<div class="section-head" style="margin-top:16px"><h2>Stocks en ligne</h2></div>'+
+      (online.length?online.map(card).join(""):'<div class="callout"><p>Pas de disponibilité en ligne vérifiée.</p></div>');
+    const inStock=rows.filter(r=>r.status==="in_stock"&&(r.scope==="online"||norm(r.city)===norm(city())));
+    const alert=$("#monitorAlerts");alert.className="live-list"+(inStock.length?"":" callout");
+    alert.innerHTML=inStock.length?'<p class="sub">Disponibilités confirmées actuellement</p>'+inStock.map(card).join(""):'<h3>Aucune disponibilité confirmée</h3><p>'+esc(message())+'</p>';
+  }
+  async function getStock(){
+    try {
+      const response=await fetch("/api/stock",{cache:"no-store",headers:{"Accept":"application/json"}});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(!Array.isArray(data.rows))throw Error();
+      snapshot=data;
+    } catch {snapshot={enabled:false,rows:[],status:"unavailable"};}
+    render();
+  }
+  function status(s){text("#pushStatus",s);}
+  function controls(active){
+    $("#pushEnable").hidden=active;
+    $("#pushEnable").disabled=busy||!pushConfig?.ready;
+    $("#pushDisable").hidden=!active;
+    $("#pushDisable").disabled=busy;
+  }
+  async function pushStatus(){
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+      status("Non disponible dans ce navigateur. Sur iPhone, ouvre l’application depuis l’écran d’accueil.");return;
+    }
+    try {
+      const res=await fetch("/api/push",{cache:"no-store"});pushConfig=await res.json();
+      if(!res.ok||!pushConfig.ready){status("Serveur de notifications non configuré.");controls(false);return;}
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription();
+      const paired=Boolean(sub&&localStorage.getItem(tokenKey));
+      status(paired?"Appareil associé — alertes de "+city()+" et en ligne.":"Prêt à associer cet appareil.");
+      controls(paired);
+    } catch {status("Serveur de notifications inaccessible.");controls(false);}
+  }
+  function decodeKey(value){
+    const base64=(value+"=".repeat((4-value.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/");
+    return Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+  }
+  $("#pushEnable").addEventListener("click",async()=>{
+    if(busy||!pushConfig?.ready)return;busy=true;controls(false);
+    let newSub=null;
+    try {
+      const code=prompt("Code personnel d’association PokéStock");
+      if(!code){status("Association annulée.");return;}
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted"){status("Notifications non autorisées sur cet appareil.");return;}
+      const reg=await navigator.serviceWorker.ready;
+      let subscription=await reg.pushManager.getSubscription();
+      if(!subscription){subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(pushConfig.publicKey)});newSub=subscription;}
+      const response=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pairingCode:code,subscription:subscription.toJSON(),prefs:prefs()})});
+      const result=await response.json();
+      if(!response.ok||!result.deviceToken)throw Error(result.error||"Association impossible");
+      localStorage.setItem(tokenKey,result.deviceToken);
+      status("Appareil associé : une notification de test a été envoyée.");
+      newSub=null;
+    } catch(err){if(newSub) await newSub.unsubscribe().catch(()=>{});status(err.message||"Impossible d’activer les notifications.");}
+    finally{busy=false;controls(Boolean(localStorage.getItem(tokenKey)));}
+  });
+  $("#pushDisable").addEventListener("click",async()=>{
+    if(busy)return;busy=true;controls(true);
+    try {
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription();
+      const deviceToken=localStorage.getItem(tokenKey);
+      let removed=false;
+      try{const response=await fetch("/api/push",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceToken})});removed=response.ok;}catch{}
+      if(sub)await sub.unsubscribe();
+      localStorage.removeItem(tokenKey);
+      status(removed?"Notifications désactivées.":"Notifications coupées sur ce téléphone ; synchronisation serveur en attente.");
+    } catch {status("Impossible de désactiver : réessaie.");}
+    finally {busy=false;controls(Boolean(localStorage.getItem(tokenKey)));}
+  });
+  async function syncPrefs(){
+    render();
+    const deviceToken=localStorage.getItem(tokenKey);if(!deviceToken)return;
+    try{const response=await fetch("/api/push",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceToken,prefs:prefs()})});if(!response.ok)throw Error();status("Alertes : "+city()+" et en ligne.");}
+    catch{status("Choix de ville non synchronisé : réessaie.");}
+  }
+  window.addEventListener("pokestock-preferences",syncPrefs);
+  const refresh=()=>{if(document.visibilityState==="visible")getStock();};
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("online",refresh);
+  getStock();pushStatus();
+  setInterval(refresh,300000);
+})();
