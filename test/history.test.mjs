@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {updateHistory} from '../lib/history.mjs';
+import {inspectFeed, inspectJsonLd, nextAlertState, alertKey, freshRows} from '../lib/stock.mjs';
+const base={id:'ref1',retailer:'Marchand test',product:'Produit test',sku:'123',category:'Coffret',scope:'store',storeId:'x',store:'Marchand test Morteau',city:'Morteau',seller:'Marchand test'};
+const ts='2026-12-16T14:00:00Z';
+const item={...base,availability:'InStock',observedAt:ts,quantity:8};
+const row=(status,quantity,minute)=>({...base,status,quantity,checkedAt:`2026-12-16T14:${String(minute).padStart(2,'0')}:00Z`});
+test('only explicit matching quantity and consistent status are returned',()=>{
+ const now=Date.parse(ts);
+ assert.equal(inspectFeed({items:[item]},base,now).quantity,8);
+ assert.equal(inspectFeed({items:[{...item,quantity:undefined}]},base,now).quantity,null);
+ assert.equal(inspectFeed({items:[{...item,quantity:0}]},base,now).status,'unknown');
+ assert.equal(inspectFeed({items:[item,{...item,quantity:7}]},base,now).quantity,null);
+ assert.equal(inspectFeed({items:[{...item,availability:'OutOfStock',quantity:0}]},base,now).quantity,0);
+ const page='<script type="application/ld+json">'+JSON.stringify({'@type':'Product',sku:base.sku,offers:{'@type':'Offer',seller:{name:base.seller},availability:'InStock',availableAtOrFrom:{identifier:base.storeId,name:base.store,address:{addressLocality:base.city}},inventoryLevel:{value:7}}})+'</script>';
+ assert.equal(inspectJsonLd(page,base).quantity,7);
+});
+test('history tracks real changes, ignores unknowns and enforces a bounded log',()=>{
+ let snapshot=updateHistory(null,[row('in_stock',8,0)]);
+ assert.equal(snapshot.events[0].kind,'available');
+ snapshot=updateHistory(snapshot,[row('unknown',null,5)]);
+ assert.equal(snapshot.events.length,1);
+ snapshot=updateHistory(snapshot,[row('in_stock',7,10)]);
+ assert.equal(snapshot.rows[0].previousQuantity,8);
+ assert.equal(snapshot.events[0].kind,'quantity');
+ assert.equal(snapshot.events[0].quantity,7);
+ snapshot=updateHistory(snapshot,[row('out_of_stock',0,15)]);
+ assert.equal(snapshot.events[0].kind,'sold_out');
+ snapshot=updateHistory(snapshot,[row('in_stock',2,20)],2);
+ assert.equal(snapshot.events[0].kind,'restock');assert.equal(snapshot.events.length,2);
+ assert.equal(freshRows(snapshot.rows,Date.parse('2026-12-16T15:00:00Z'))[0].quantity,null);
+});
+test('preorders are separately identified and notified only once',()=>{
+ const offer=inspectFeed({items:[{...item,availability:'PreOrder',quantity:undefined}]},base,Date.parse(ts));
+ assert.equal(offer.status,'pre_order');assert.equal(offer.quantity,null);
+ const r=row('pre_order',null,0); assert.equal(nextAlertState([], [r], {city:'Morteau'}).eligible.length,1);
+ assert.equal(nextAlertState([alertKey(r)], [r], {city:'Morteau'}).eligible.length,0);
+ assert.equal(nextAlertState([alertKey(r)], [row('in_stock',3,5)], {city:'Morteau'}).eligible.length,1);
+});

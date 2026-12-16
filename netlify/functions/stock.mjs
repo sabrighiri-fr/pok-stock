@@ -12,6 +12,7 @@ export default async (req, context) => {
       enabled, checkedAt:snapshot?.checkedAt ?? null,
       sourcesConfigured:snapshot?.sourcesConfigured ?? sources.length,
       rows:enabled ? freshRows(snapshot?.rows ?? []) : [],
+      events:enabled ? (snapshot?.events ?? []) : [],
       status:enabled ? (snapshot?.status ?? "pending") : "disabled"
     });
   } catch { return json({enabled:false,checkedAt:null,sourcesConfigured:0,rows:[],status:"unavailable"},503); }

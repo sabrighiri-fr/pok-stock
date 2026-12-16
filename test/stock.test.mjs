@@ -10,7 +10,7 @@ const page = o=>'<script type="application/ld+json">'+JSON.stringify({"@type":"P
 test("explicit statuses only",()=>{
   assert.equal(availability("https://schema.org/InStock"),"in_stock");
   assert.equal(availability("https://schema.org/OutOfStock"),"out_of_stock");
-  assert.equal(availability("PreOrder"),"unknown");
+  assert.equal(availability("PreOrder"),"pre_order");
   assert.equal(availability("unknown"),"unknown");
 });
 test("source config validates known scope and identity",()=>{

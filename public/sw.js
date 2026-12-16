@@ -1,5 +1,5 @@
-const CACHE = "pokestock-shell-v7";
-const ASSETS = ["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./monitor.js","./retailers.js"];
+const CACHE = "pokestock-shell-v8";
+const ASSETS = ["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./monitor.js?v=8","./retailers.js?v=8","./local-stores.js?v=8","./local-map.js?v=8"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
@@ -17,18 +17,22 @@ self.addEventListener("fetch", event => {
   if(!allowed)return;
   event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
 });
+function alertTarget(value){
+  try {const u=new URL(value||"./?page=alerts",self.location);const id=u.searchParams.get("stock");if(u.origin===self.location.origin&&u.searchParams.get("page")==="alerts"&&id&&/^[a-zA-Z0-9_-]{1,60}$/.test(id))return "./?page=alerts&stock="+encodeURIComponent(id);}catch{}
+  return "./?page=alerts";
+}
 self.addEventListener("push",event=>{
   let data={};try{data=event.data?.json()||{};}catch{}
   event.waitUntil(self.registration.showNotification(data.title||"PokéStock",{
     body:data.body||"Ouvre PokéStock pour consulter les alertes.",
     icon:"./icon-192.png",badge:"./icon-192.png",tag:data.tag||"pokestock-alert",
-    data:{url:"./?page=alerts"}
+    data:{url:alertTarget(data.url)}
   }));
 });
 self.addEventListener("notificationclick",event=>{
   event.notification.close();
   event.waitUntil((async()=>{
-    const target=new URL("./?page=alerts",self.location).href;
+    const target=new URL(alertTarget(event.notification.data?.url),self.location).href;
     for(const client of await self.clients.matchAll({type:"window",includeUncontrolled:true})){
       if(new URL(client.url).origin===self.location.origin){await client.navigate(target);return client.focus();}
     }
