@@ -6,12 +6,13 @@ Application web personnelle de suivi des stocks Pokémon par ville et magasin. L
 
 - PWA existante et préférences conservées ; service worker mis à jour avec navigation hors-ligne, mais **jamais** de mise en cache des API de stock.
 - Interface stock local / vente en ligne, source cliquable, heure de vérification, état inconnu en cas d'erreur ou de donnée vieille de 15 minutes.
+- Répertoire de 22 enseignes dans l’accueil et Magasins, groupées par secteur, avec recherche et liens directs. Les états de connexion sont distincts des stocks : la présence d’une enseigne ne signifie pas que ses stocks sont raccordés.
 - Collecteur et cron `*/5 * * * *` (12 vérifications par heure) configurés pour le pilote de deux références King Jouet en ligne. Contrôle quotidien des règles robots, temporisation en cas d’erreur et arrêt si l’accès est refusé.
 - Collecte de données de disponibilité réellement déclarées par une source autorisée : flux JSON documenté ou données structurées JSON-LD d'une offre précise. Aucun endpoint marchand supposé ni résultat fictif.
 - Exclusion systématique des vendeurs tiers, sauf prix total TTC (livraison en France comprise) strictement identique au prix officiel observé sur la même référence. Si le prix officiel ou les frais sont inconnus, aucune exception.
 - Zone de départ : Morteau et les points de vente géolocalisés à 40 km à vol d’oiseau (centre public de la commune), plus les offres en ligne.
 - Notification Web Push standard (VAPID), code d'association personnel, un seul téléphone associé, test envoyé lors de l'inscription, préférence de ville synchronisée, désinscription. Une disponibilité confirmée peut générer une alerte ; pas de doublon après un succès de notification tant qu'une rupture certaine n'a pas été confirmée. Un échec de collecte ne constitue pas une rupture.
-- 20 tests automatisés de logique de stock, prix, zone et validation push. La réception de la notification de test a été confirmée sur l’écran verrouillé de l’iPhone du propriétaire. Le premier déclenchement de production a été vérifié à 15 h 15 ; le domaine pilote a refusé la requête depuis Netlify et la disponibilité demeure inconnue (voir SOURCES.md).
+- 22 tests automatisés de logique de stock, prix, zone et validation push. La réception de la notification de test a été confirmée sur l’écran verrouillé de l’iPhone du propriétaire. Le premier déclenchement de production a été vérifié à 15 h 15 ; le domaine pilote a refusé la requête depuis Netlify et la disponibilité demeure inconnue (voir SOURCES.md).
 
 ## Installation locale (sans connexion marchande)
 

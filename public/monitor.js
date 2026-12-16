@@ -65,6 +65,7 @@
       snapshot=data;
     } catch {snapshot={enabled:false,rows:[],status:"unavailable"};}
     render();
+    window.dispatchEvent(new CustomEvent('pokestock-stock-snapshot',{detail:snapshot}));
   }
   function status(s){text("#pushStatus",s);}
   function controls(active){
