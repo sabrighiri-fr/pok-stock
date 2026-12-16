@@ -4,6 +4,7 @@ import { env } from "../../lib/push.mjs";
 export default async (req, context) => {
   if (req.method !== "GET") return json({error:"Méthode refusée"},405);
   const enabled = env("STOCK_MONITOR_ENABLED") === "true";
+  if(!enabled)return json({enabled:false,checkedAt:null,sourcesConfigured:0,rows:[],status:"disabled"});
   try {
     const snapshot = await read(store(context),"snapshot");
     return json({

@@ -95,6 +95,12 @@
       const permission=await Notification.requestPermission();
       if(permission!=="granted"){status("Notifications non autorisées sur cet appareil.");return;}
       const reg=await navigator.serviceWorker.ready;
+      if(!pushConfig.publicKey){
+        const setupResponse=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"setup",pairingCode:code})});
+        const setupResult=await setupResponse.json();
+        if(!setupResponse.ok||!setupResult.publicKey)throw Error(setupResult.error||"Configuration des notifications impossible");
+        pushConfig={...pushConfig,...setupResult};
+      }
       let subscription=await reg.pushManager.getSubscription();
       if(!subscription){subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(pushConfig.publicKey)});newSub=subscription;}
       const response=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pairingCode:code,subscription:subscription.toJSON(),prefs:prefs()})});

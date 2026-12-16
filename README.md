@@ -6,12 +6,12 @@ Application web personnelle de suivi des stocks Pokémon par ville et magasin. L
 
 - PWA existante et préférences conservées ; service worker mis à jour avec navigation hors-ligne, mais **jamais** de mise en cache des API de stock.
 - Interface stock local / vente en ligne, source cliquable, heure de vérification, état inconnu en cas d'erreur ou de donnée vieille de 15 minutes.
-- Fonction Netlify planifiée, `*/5 * * * *` (12 vérifications par heure), désactivée par défaut à l'aide de `STOCK_MONITOR_ENABLED`.
+- Collecteur et cron `*/5 * * * *` (12 vérifications par heure) prêts dans `lib/scan.mjs`, non exposés ni planifiés dans le déploiement sans source vérifiée, afin de préserver les crédits gratuits.
 - Collecte de données de disponibilité réellement déclarées par une source autorisée : flux JSON documenté ou données structurées JSON-LD d'une offre précise. Aucun endpoint marchand supposé ni résultat fictif.
 - Exclusion systématique des vendeurs tiers, sauf prix total TTC (livraison en France comprise) strictement identique au prix officiel observé sur la même référence. Si le prix officiel ou les frais sont inconnus, aucune exception.
 - Zone de départ : Morteau et les points de vente géolocalisés à 40 km à vol d’oiseau (centre public de la commune), plus les offres en ligne.
 - Notification Web Push standard (VAPID), code d'association personnel, un seul téléphone associé, test envoyé lors de l'inscription, préférence de ville synchronisée, désinscription. Une disponibilité confirmée peut générer une alerte ; pas de doublon après un succès de notification tant qu'une rupture certaine n'a pas été confirmée. Un échec de collecte ne constitue pas une rupture.
-- 14 tests automatisés de logique de stock, prix, zone et validation push. Le test serveur distant et la réception sur un téléphone nécessitent un déploiement et une association réels.
+- 16 tests automatisés de logique de stock, prix, zone et validation push. Le test serveur distant et la réception sur un téléphone nécessitent un déploiement et une association réels.
 
 ## Installation locale (sans connexion marchande)
 
@@ -61,19 +61,11 @@ Pour les magasins proches de Morteau, fournir `latitude` et `longitude` du point
 
 ## Notifications personnelles
 
-Pour les clés VAPID, générer **une seule paire stable** au moment de la configuration :
+Les clés VAPID sont créées automatiquement et stockées dans un Blob privé lors de la première association autorisée. La méthode ne nécessite pas l'écriture de variables Netlify : l'API a refusé la configuration directe. Le code personnel d'association contient 192 bits aléatoires ; seul son vérificateur SHA-256 figure dans le code source. Le code réel est transmis au propriétaire et n'est jamais inscrit dans le dépôt. La clé privée VAPID n'est jamais renvoyée par une API. Le dernier téléphone associé reçoit les alertes, et son identifiant privé permet de mettre à jour ses préférences ou de se désabonner.
 
-```sh
-npx web-push generate-vapid-keys
-```
+La configuration traditionnelle par variables d'environnement (PUSH_VAPID_PUBLIC, PUSH_VAPID_PRIVATE, PUSH_VAPID_SUBJECT et PUSH_PAIRING_CODE) reste compatible, si toutes les quatre existent. Ne jamais commiter les valeurs privées. La rotation du code d'association exige une nouvelle valeur aléatoire et un nouveau vérificateur.
 
-Renseigner dans les variables Netlify Functions (ne jamais commiter une valeur secrète) :
-
-- `PUSH_VAPID_PUBLIC` : clé publique
-- `PUSH_VAPID_PRIVATE` : clé privée (secret)
-- `PUSH_VAPID_SUBJECT` : URL HTTPS de contact valide ou adresse mailto de contact
-- `PUSH_PAIRING_CODE` : code aléatoire et privé, suffisamment long ; le communiquer au seul propriétaire par un canal privé.
-- `STOCK_MONITOR_ENABLED` : laisser `false` tant que les sources, tests et budget ne sont pas validés.
+Pour lancer la surveillance quand des sources autorisées seront disponibles, créer `netlify/functions/scan.mjs` avec `export { default } from "../../lib/scan.mjs"; export const config = { schedule: "*/5 * * * *" };`, configurer les sources et `STOCK_MONITOR_ENABLED=true`, puis redéployer avec l'accord du propriétaire.
 
 Sur iPhone compatible Web Push (iOS 16.4 ou ultérieur), ouvrir l'URL HTTPS dans Safari, partager → Sur l'écran d'accueil, ouvrir l'icône, accéder aux réglages de PokéStock et appuyer sur Activer et tester les notifications. Donner l'autorisation iOS quand elle est affichée et utiliser le code personnel. Android : installer avec Chrome puis utiliser le même bouton. Une notification de test doit être reçue. Le dernier téléphone associé reçoit les alertes ; les abonnements sont enregistrés côté serveur et ne sont pas exposés publiquement. Les aperçus ont un espace de données distinct.
 
