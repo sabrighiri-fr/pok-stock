@@ -17,6 +17,7 @@
     if(snapshot.status==="disabled") return "La surveillance serveur n'est pas activée.";
     if(snapshot.status==="no_sources"||snapshot.status==="invalid_configuration")return "Aucune source marchande vérifiée n’est raccordée.";
     if(snapshot.status==="pending")return "En attente de la première collecte.";
+    if(snapshot.status==="unverified")return "Les sources configurées ne répondent pas avec un stock vérifiable.";
     if(snapshot.status==="unavailable")return "Serveur indisponible : aucune disponibilité ne peut être confirmée.";
     return "Aucun stock local confirmé pour cette sélection. Les données non vérifiables restent inconnues.";
   }
@@ -26,7 +27,8 @@
     const url=safeURL(row.url);
     const price=Number.isSafeInteger(row.totalCents)?new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(row.totalCents/100):null;
     const seller=row.seller?'<p>Vendu par <strong>'+esc(row.seller)+'</strong>'+(row.thirdParty?' · vendeur tiers, prix total identique au vendeur officiel':' · vendeur officiel')+'</p>':'';
-    const priceLine=price?'<p>Prix total vérifié : '+esc(price)+'</p>':'';
+    const itemPrice=Number.isSafeInteger(row.itemPriceCents)?new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(row.itemPriceCents/100):null;
+    const priceLine=price?'<p>Prix total vérifié : '+esc(price)+'</p>':itemPrice?'<p>Prix article : '+esc(itemPrice)+' (livraison non comprise)</p>':'';
     return '<div class="card"><div class="card-title"><strong>'+esc(row.product)+'</strong><span class="tag '+color+'">'+label+'</span></div><p class="stock-place">'+esc(row.retailer)+' · '+esc(row.scope==="store"?row.store+" — "+row.city+(norm(city())==="morteau"&&typeof row.distanceFromMorteauKm==="number"?" · "+row.distanceFromMorteauKm+" km":""):"Vente en ligne, pas un stock magasin")+'</p>'+seller+priceLine+'<p class="live-timestamp">Vérifié : '+esc(time(row.checkedAt))+'</p>'+(row.error?'<p>'+esc(row.error)+'</p>':'')+(url?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Voir la source officielle ↗</a></p>':'')+'</div>';
   }
   function render(){
@@ -36,17 +38,20 @@
     const confirmed=local.filter(r=>r.status==="in_stock");
     const last=snapshot.checkedAt?'<p>Dernière collecte : '+esc(time(snapshot.checkedAt))+'</p>':'';
     text("#statSources",String(snapshot.sourcesConfigured??0));
-    text("#statConfirmed",snapshot.checkedAt&&snapshot.enabled?String(confirmed.length):"—");
-    text("#scanStatus",snapshot.enabled?"Toutes les 5 minutes":"Serveur à activer");
+    text("#statConfirmed",snapshot.checkedAt&&snapshot.enabled?String(confirmed.length+online.filter(r=>r.status==="in_stock").length):"—");
+    text("#scanStatus",snapshot.enabled?(snapshot.status==="unverified"?"Sources à vérifier":"Planifié toutes les 5 min"):"Serveur à activer");
     text("#techStatus",snapshot.enabled?"Surveillance serveur":"Non activée");
     text("#techDetails",message()+(snapshot.checkedAt?" Dernière collecte : "+time(snapshot.checkedAt):""));
     const home=$("#monitorHome");home.className="live-list"+(local.length?"":" callout");
     home.innerHTML=local.length?local.map(card).join(""):'<h3>Stock local</h3><p>'+esc(message())+'</p>'+last;
+    const onlineCards=online.length?online.map(card).join(""):'<div class="callout"><p>Pas de disponibilité en ligne vérifiée.</p></div>';
+    $("#monitorOnline").innerHTML=onlineCards;
+    const manual=norm(city())==="morteau"?'<div class="card"><div class="card-title"><strong>Vérifier en magasin</strong><span class="tag gray">Manuel</span></div><p>Pas de flux de stock physique connecté. Demande le stock au point de vente avant de te déplacer.</p><p><a href="https://www.morteau-cadeaux.fr/magasin/ca-joue" target="_blank" rel="noopener noreferrer">Ça joue ! — Morteau ↗</a></p><p><a href="https://www.joueclub.fr/magasin/joueclub-pontarlier-salins.html" target="_blank" rel="noopener noreferrer">JouéClub — Pontarlier Salins ↗</a></p><p><a href="https://www.auxtroiskoalas.fr/shop" target="_blank" rel="noopener noreferrer">Aux Trois Koalas — retrait sur rendez-vous à Maîche ↗</a></p></div>':'';
     const stores=$("#monitorStores");stores.className="live-list";
     stores.innerHTML='<div class="section-head"><h2>Stocks à '+esc(city())+(norm(city())==="morteau"?" et sur 40 km":"")+'</h2></div>'+
       (local.length?local.map(card).join(""):'<div class="callout"><p>'+esc(message())+'</p></div>')+
       '<div class="section-head" style="margin-top:16px"><h2>Stocks en ligne</h2></div>'+
-      (online.length?online.map(card).join(""):'<div class="callout"><p>Pas de disponibilité en ligne vérifiée.</p></div>');
+      onlineCards+manual;
     const inStock=rows.filter(r=>r.status==="in_stock"&&(r.scope==="online"||inLocalZone(r)));
     const alert=$("#monitorAlerts");alert.className="live-list"+(inStock.length?"":" callout");
     alert.innerHTML=inStock.length?'<p class="sub">Disponibilités confirmées actuellement</p>'+inStock.map(card).join(""):'<h3>Aucune disponibilité confirmée</h3><p>'+esc(message())+'</p>';

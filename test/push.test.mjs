@@ -17,9 +17,10 @@ test("personal pairing token comparison",()=>{
   assert.equal(equal("test","other"),false);
   assert.equal(hash("secret").length,64);
 });
-test("missing environment is disabled and never collects or sends",async()=>{
+test("explicitly disabled monitor never collects or sends",async()=>{
   assert.equal(pushReady(),false);
-  assert.deepEqual(await (await scan(new Request("https://example.com"),{})).json(),{status:"disabled"});
+  globalThis.Netlify={env:{get:k=>k==="STOCK_MONITOR_ENABLED"?"false":undefined}};
+  try {assert.deepEqual(await (await scan(new Request("https://example.com"),{})).json(),{status:"disabled"});} finally {delete globalThis.Netlify;}
   const disabled=createPushHandler({available:()=>false});
   assert.deepEqual(await (await disabled(new Request("https://example.com/api/push"),{})).json(),{ready:false,publicKey:null});
 });

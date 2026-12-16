@@ -1,15 +1,16 @@
 import { store, read, json } from "../../lib/storage.mjs";
 import { freshRows } from "../../lib/stock.mjs";
-import { env } from "../../lib/push.mjs";
+import { monitorConfig } from "../../lib/source-config.mjs";
 export default async (req, context) => {
   if (req.method !== "GET") return json({error:"Méthode refusée"},405);
-  const enabled = env("STOCK_MONITOR_ENABLED") === "true";
+  let config;try{config=monitorConfig();}catch{return json({enabled:false,checkedAt:null,sourcesConfigured:0,rows:[],status:"invalid_configuration"},503);}
+  const {enabled,sources}=config;
   if(!enabled)return json({enabled:false,checkedAt:null,sourcesConfigured:0,rows:[],status:"disabled"});
   try {
     const snapshot = await read(store(context),"snapshot");
     return json({
       enabled, checkedAt:snapshot?.checkedAt ?? null,
-      sourcesConfigured:snapshot?.sourcesConfigured ?? 0,
+      sourcesConfigured:snapshot?.sourcesConfigured ?? sources.length,
       rows:enabled ? freshRows(snapshot?.rows ?? []) : [],
       status:enabled ? (snapshot?.status ?? "pending") : "disabled"
     });

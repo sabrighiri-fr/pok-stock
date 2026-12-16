@@ -33,13 +33,13 @@
   <main>
     <section class="page active" id="page-home">
       <div class="stats">
-        <div class="stat"><div class="label">Produits suivis</div><strong id="statProducts">5</strong><div class="foot">Dans ton catalogue</div></div>
-        <div class="stat"><div class="label">Enseignes prévues</div><strong id="statSources">—</strong><div class="foot">Sources configurées</div></div>
+        <div class="stat"><div class="label">Favoris</div><strong id="statProducts">5</strong><div class="foot">Dans ton catalogue</div></div>
+        <div class="stat"><div class="label">Références surveillées</div><strong id="statSources">—</strong><div class="foot">Sources configurées</div></div>
         <div class="stat"><div class="label">Fréquence souhaitée</div><strong>5 min</strong><div class="foot" id="scanStatus">Serveur à activer</div></div>
-        <div class="stat"><div class="label">Stocks confirmés</div><strong id="statConfirmed">—</strong><div class="foot">Ville et alentours</div></div>
+        <div class="stat"><div class="label">Stocks confirmés</div><strong id="statConfirmed">—</strong><div class="foot">Local + en ligne</div></div>
       </div>
       <div class="section-head"><div><h2>Autour de <span id="homeCity">Morteau</span></h2><div class="sub">Magasins et disponibilités</div></div><button class="btn ghost" data-go="stores">Voir tout →</button></div>
-      <div id="monitorHome" aria-live="polite" class="callout">Chargement des disponibilités…</div>
+      <div id="monitorHome" aria-live="polite" class="callout">Chargement des disponibilités…</div><div class="section-head" style="margin-top:20px"><h2>Vente en ligne</h2></div><div id="monitorOnline" class="live-list" aria-live="polite"></div>
       <div class="section-head" style="margin-top:22px"><div><h2>Catalogue des enseignes</h2><div class="sub">Les disponibilités vérifiées sont affichées au-dessus.</div></div></div>
       <div id="homeStores"></div>
     </section>
@@ -50,7 +50,7 @@
       <p class="muted-note">Seuls les points de vente précisément identifiés dans une source vérifiable sont considérés comme des stocks locaux.</p>
     </section>
     <section class="page" id="page-products">
-      <div class="section-head"><div><h2>Produits Pokémon</h2><div class="sub">Ton catalogue de surveillance</div></div><button class="btn primary" id="addProduct">+ Ajouter</button></div>
+      <div class="section-head"><div><h2>Produits Pokémon</h2><div class="sub">Favoris personnels · les références réellement surveillées sont dans Magasins</div></div><button class="btn primary" id="addProduct">+ Ajouter</button></div>
       <div class="toolbar"><input id="productSearch" class="field" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"></div>
       <div class="chips" id="categoryChips"></div>
       <div id="productList"></div>
@@ -58,12 +58,12 @@
     <section class="page" id="page-alerts">
       <div class="section-head"><div><h2>Alertes</h2><div class="sub">Notifications sur tous les produits Pokémon</div></div><span class="tag blue">Tout Pokémon</span></div>
       <div id="monitorAlerts" class="callout" aria-live="polite">Aucune disponibilité confirmée pour le moment.</div>
-      <div class="card" style="margin-top:12px"><div class="card-title"><strong>Règles d'alerte</strong><span class="tag green">Configurées</span></div><p>• Toutes les catégories Pokémon<br>• Toutes les enseignes connectées<br>• Ville sélectionnée et offres en ligne<br>• Vérification souhaitée : toutes les 5 minutes</p></div>
+      <div class="card" style="margin-top:12px"><div class="card-title"><strong>Règles d'alerte</strong><span class="tag green">Configurées</span></div><p>• Toutes les références effectivement connectées<br>• Vendeur officiel ou tiers au même prix total<br>• Ville sélectionnée et offres en ligne<br>• Vérification souhaitée : toutes les 5 minutes</p></div>
     </section>
     <section class="page" id="page-settings">
       <div class="section-head"><div><h2>Réglages</h2><div class="sub">Préférences de PokéStock</div></div></div>
       <div class="card">
-        <div class="settings-item"><div><strong>Fréquence de surveillance</strong><small>Intervalle demandé au serveur</small></div><span class="tag blue">5 minutes</span></div>
+        <div class="settings-item"><div><strong>Fréquence de surveillance</strong><small>Intervalle du serveur sur les références connectées</small></div><span class="tag blue">5 minutes</span></div>
         <div class="settings-item"><div><strong>Notifications du téléphone</strong><small id="pushStatus" aria-live="polite">Vérification…</small></div></div><button id="pushEnable" type="button" class="btn primary full" disabled>Activer et tester les notifications</button><button id="pushDisable" type="button" class="btn secondary full" hidden>Désactiver sur cet appareil</button>
         <div class="settings-item"><div><strong>Zone</strong><small>France entière</small></div><span class="tag gray">France</span></div>
         <div class="settings-item"><div><strong>Communauté</strong><small>Aucun signalement utilisateur, aucun partage</small></div><span class="tag gray">Désactivée</span></div>
@@ -81,13 +81,13 @@
     <button class="navbtn" data-page="settings"><span class="ico">⚙</span>Réglages</button>
   </nav>
 </div>
-<div class="modalback" id="modalBack"><div class="modal"><div class="card-title"><h3>Ajouter un produit</h3><button class="close" id="closeModal" aria-label="Fermer">×</button></div><form id="productForm"><div class="formrow"><label for="newName">Nom du produit</label><input id="newName" class="field" required placeholder="Ex. Coffret Pokémon…"></div><div class="formrow"><label for="newCategory">Catégorie</label><select id="newCategory" class="field"><option>ETB</option><option>Display</option><option>Booster</option><option>Coffret</option><option>Collection</option><option>Accessoire</option><option>Autre</option></select></div><button class="btn primary full" type="submit">Ajouter à ma surveillance</button></form></div></div>
+<div class="modalback" id="modalBack"><div class="modal"><div class="card-title"><h3>Ajouter un produit</h3><button class="close" id="closeModal" aria-label="Fermer">×</button></div><form id="productForm"><div class="formrow"><label for="newName">Nom du produit</label><input id="newName" class="field" required placeholder="Ex. Coffret Pokémon…"></div><div class="formrow"><label for="newCategory">Catégorie</label><select id="newCategory" class="field"><option>ETB</option><option>Display</option><option>Booster</option><option>Coffret</option><option>Collection</option><option>Accessoire</option><option>Autre</option></select></div><button class="btn primary full" type="submit">Ajouter à mes favoris</button></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (() => {
   'use strict';
   const STORE_NAMES = [
-    ['Fnac','Culture & loisirs','📚'],['Micromania','Jeux vidéo & cartes','🎮'],['Cultura','Culture & loisirs','🎨'],['E.Leclerc','Grande distribution','🛒'],['Carrefour','Grande distribution','🏬'],['Amazon','Vente en ligne','📦'],['Pokémon Center','Boutique officielle','⚡']
+    ['Fnac','Culture & loisirs','📚'],['Micromania','Jeux vidéo & cartes','🎮'],['Cultura','Culture & loisirs','🎨'],['E.Leclerc','Grande distribution','🛒'],['Carrefour','Grande distribution','🏬'],['Amazon','Vente en ligne','📦'],['Pokémon Center','Boutique officielle','⚡'],['King Jouet','Jouets & cartes','🧸'],['JouéClub','Jouets & cartes','🧩']
   ];
   const DEFAULT_PRODUCTS = [
     {id:'p1',name:'Produits Pokémon 30 ans',category:'Coffret',tracked:true},
@@ -127,7 +127,7 @@
     const cats=['Tout','ETB','Display','Booster','Coffret','Collection','Accessoire','Autre'];
     $('#categoryChips').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');
     const arr=products.filter(p=>(category==='Tout'||p.category===category)&&p.name.toLowerCase().includes(q));
-    $('#productList').innerHTML=arr.length?arr.map(p=>`<div class="card"><div class="product-row"><div class="product-pic">🃏</div><div class="product-info"><strong>${safe(p.name)}</strong><small>${safe(p.category)} · ${p.tracked?'Surveillance activée':'En pause'}</small></div><button class="btn ${p.tracked?'secondary':'primary'}" data-track="${safe(p.id)}">${p.tracked?'Suivi ✓':'Suivre'}</button></div><div class="divider"></div><div class="card-title"><span class="muted-note">Recherche des références exactes dans Magasins</span><span class="tag gray">Catalogue</span></div></div>`).join(''):'<div class="empty"><b>Aucun produit trouvé</b>Essaie une autre recherche ou ajoute un produit.</div>';
+    $('#productList').innerHTML=arr.length?arr.map(p=>`<div class="card"><div class="product-row"><div class="product-pic">🃏</div><div class="product-info"><strong>${safe(p.name)}</strong><small>${safe(p.category)} · ${p.tracked?'Favori':'Non favori'}</small></div><button class="btn ${p.tracked?'secondary':'primary'}" data-track="${safe(p.id)}">${p.tracked?'Favori ✓':'Favori'}</button></div><div class="divider"></div><div class="card-title"><span class="muted-note">Recherche des références exactes dans Magasins</span><span class="tag gray">Catalogue</span></div></div>`).join(''):'<div class="empty"><b>Aucun produit trouvé</b>Essaie une autre recherche ou ajoute un produit.</div>';
     $('#statProducts').textContent=products.filter(p=>p.tracked).length;
   };
   const navigate = page => {$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='stores')renderStores();if(page==='products')renderProducts();window.scrollTo({top:0,behavior:'smooth'});};
@@ -139,11 +139,11 @@
   $('#storeSearch').addEventListener('input',renderStores);
   $('#productSearch').addEventListener('input',renderProducts);
   $('#categoryChips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;renderProducts();}});
-  $('#productList').addEventListener('click',e=>{const b=e.target.closest('[data-track]');if(!b)return;const p=products.find(x=>x.id===b.dataset.track);if(p){p.tracked=!p.tracked;save();renderProducts();toast(p.tracked?'Produit ajouté à la surveillance':'Surveillance mise en pause');}});
+  $('#productList').addEventListener('click',e=>{const b=e.target.closest('[data-track]');if(!b)return;const p=products.find(x=>x.id===b.dataset.track);if(p){p.tracked=!p.tracked;save();renderProducts();toast(p.tracked?'Produit ajouté aux favoris':'Produit retiré des favoris');}});
   $('#addProduct').addEventListener('click',()=>{$('#modalBack').classList.add('show');$('#newName').focus();});
   $('#closeModal').addEventListener('click',()=>$('#modalBack').classList.remove('show'));
   $('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')$('#modalBack').classList.remove('show');});
-  $('#productForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#newName').value.trim();if(!name)return;products.unshift({id:'p'+Date.now(),name,category:$('#newCategory').value,tracked:true});save();$('#newName').value='';$('#modalBack').classList.remove('show');renderProducts();navigate('products');toast('Produit ajouté à ta surveillance');});
+  $('#productForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#newName').value.trim();if(!name)return;products.unshift({id:'p'+Date.now(),name,category:$('#newCategory').value,tracked:true});save();$('#newName').value='';$('#modalBack').classList.remove('show');renderProducts();navigate('products');toast('Produit ajouté à tes favoris');});
   $('#resetBtn').addEventListener('click',()=>{if(confirm('Réinitialiser les produits et préférences enregistrés sur cet appareil ?')){localStorage.removeItem('pokestock_products');localStorage.removeItem('pokestock_city');localStorage.removeItem('pokestock_notifications');products=DEFAULT_PRODUCTS;city='Morteau';$('#citySelect').value=city;$('#homeCity').textContent=city;renderProducts();renderStores();toast('Préférences réinitialisées');window.dispatchEvent(new Event('pokestock-preferences'));}});
   if(new URLSearchParams(location.search).get('page')==='alerts')navigate('alerts');
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

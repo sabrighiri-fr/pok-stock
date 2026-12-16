@@ -13,3 +13,19 @@ Le connecteur sait analyser les offres JSON-LD explicites et les flux autorisés
 ## Contrôle complémentaire E.Leclerc
 
 La fiche publique [Pack 2 boosters](https://www.e.leclerc/fp/pokemon-pack-2-boosters-blister-0196214134591) a répondu HTTP 200 et fourni le SKU/GTIN exact et une offre structurée InStock de Stock e-commerce, vendeur tiers. Aucun prix total du vendeur officiel ni stock de magasin exact n’était confirmé dans les données structurées consultées. Avec la règle du propriétaire, cette offre est exclue. Ce contrôle ponctuel ne vaut ni autorisation de collecte régulière ni confirmation de stock local.
+
+## Pilote King Jouet — deux références en ligne
+
+Contrôle du 16 décembre 2026 : `robots.txt` public HTTP 200 ne bloque pas ces deux chemins de fiches produit ; les [CGV](https://www.king-jouet.com/cgv.htm) distinguent l'usage personnel de la reproduction commerciale. Aucun compte, contournement ou appel privé. Les deux fiches publiques HTTP 200 portent une offre JSON-LD `Offer` émise par **King Jouet France**, avec le SKU marchand exact :
+
+- [1007735 — Coffret Collection Premium Méga-Amphinobi-ex](https://www.king-jouet.com/jeu-jouet/jeux-societes/cartes-a-collectionner/ref-1007735-coffret-pokemon-collection-premium-mega-amphinobi-ex.htm) : `OutOfStock`, 49,99 € article seul au contrôle ponctuel.
+- [1007706 — Classeur Pokémon et booster ME05 Nuit noire](https://www.king-jouet.com/jeu-jouet/jeux-societes/cartes-a-collectionner/ref-1007706-classeur-pokemon-et-booster-me05-nuit-noire.htm) : `InStock`, 19,99 € article seul au contrôle ponctuel. Aucun prix total avec livraison confirmé.
+
+Ces deux URLs seulement sont configurées pour un pilote personnel à faible volume toutes les cinq minutes (24 requêtes produit/heure maximum). Relecture quotidienne des règles robots, arrêt sur interdiction ou HTTP 401/403, pause minimale 24 h sur HTTP 429, temporisation en cas d'erreur. Aucun stock physique n'est déduit de ces offres ; les chiffres ci-dessus ne sont pas un stock actuel garanti. Les données affichées doivent venir du dernier scan, pas de ce document.
+
+### Vérification manuelle près de Morteau (non connectée)
+- [Ça joue !](https://www.morteau-cadeaux.fr/magasin/ca-joue), Morteau : point de vente à contacter.
+- [JouéClub Pontarlier Salins](https://www.joueclub.fr/magasin/joueclub-pontarlier-salins.html) : sélection du magasin sur le site marchand.
+- [Aux Trois Koalas](https://www.auxtroiskoalas.fr/contact) : boutique en ligne, retrait à Maîche sur rendez-vous après commande, pas de magasin ouvert au public ; deux fiches testées ont redirigé vers le catalogue ou répondu 404, donc aucun suivi actif.
+
+Fnac propose un [flux catalogue via affiliation](https://www.fnac.com/affiliation/outils), à demander à l'enseigne ; ni l'accès ni la fraîcheur toutes les cinq minutes ni l'inventaire physique n'ont été validés. Ce n'est pas une source active.

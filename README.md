@@ -1,17 +1,17 @@
 # PokéStock
 
-Application web personnelle de suivi des stocks Pokémon par ville et magasin. Le prototype original récupéré le 16 décembre 2026 est conservé sur `main` ; cette branche de développement ne modifie pas le déploiement public.
+Application web personnelle de suivi des stocks Pokémon par ville et magasin. Le prototype original récupéré le 16 décembre 2026 est conservé sur `main` ; la branche de développement contient la version de production de PokéStock.
 
 ## Ce qui est implémenté dans cette branche
 
 - PWA existante et préférences conservées ; service worker mis à jour avec navigation hors-ligne, mais **jamais** de mise en cache des API de stock.
 - Interface stock local / vente en ligne, source cliquable, heure de vérification, état inconnu en cas d'erreur ou de donnée vieille de 15 minutes.
-- Collecteur et cron `*/5 * * * *` (12 vérifications par heure) prêts dans `lib/scan.mjs`, non exposés ni planifiés dans le déploiement sans source vérifiée, afin de préserver les crédits gratuits.
+- Collecteur et cron `*/5 * * * *` (12 vérifications par heure) configurés pour le pilote de deux références King Jouet en ligne. Contrôle quotidien des règles robots, temporisation en cas d’erreur et arrêt si l’accès est refusé.
 - Collecte de données de disponibilité réellement déclarées par une source autorisée : flux JSON documenté ou données structurées JSON-LD d'une offre précise. Aucun endpoint marchand supposé ni résultat fictif.
 - Exclusion systématique des vendeurs tiers, sauf prix total TTC (livraison en France comprise) strictement identique au prix officiel observé sur la même référence. Si le prix officiel ou les frais sont inconnus, aucune exception.
 - Zone de départ : Morteau et les points de vente géolocalisés à 40 km à vol d’oiseau (centre public de la commune), plus les offres en ligne.
 - Notification Web Push standard (VAPID), code d'association personnel, un seul téléphone associé, test envoyé lors de l'inscription, préférence de ville synchronisée, désinscription. Une disponibilité confirmée peut générer une alerte ; pas de doublon après un succès de notification tant qu'une rupture certaine n'a pas été confirmée. Un échec de collecte ne constitue pas une rupture.
-- 16 tests automatisés de logique de stock, prix, zone et validation push. Le test serveur distant et la réception sur un téléphone nécessitent un déploiement et une association réels.
+- 20 tests automatisés de logique de stock, prix, zone et validation push. La réception de la notification de test a été confirmée sur l’écran verrouillé de l’iPhone du propriétaire. La première collecte réelle doit être vérifiée après publication.
 
 ## Installation locale (sans connexion marchande)
 
@@ -21,15 +21,15 @@ npm test
 npx netlify dev
 ```
 
-La version de production actuelle est manuelle : https://playful-dolphin-03984d.netlify.app/. Pour un aperçu sur Netlify, relier le dépôt existant après autorisation de l'accès et tester la branche séparée. La branche ne doit pas être publiée en production tant que les sources et le budget ne sont pas validés. `.netlify/` et les fichiers d'environnement privés sont ignorés par Git.
+La version de production actuelle est manuelle : https://playful-dolphin-03984d.netlify.app/. Pour un aperçu sur Netlify, relier le dépôt existant après autorisation de l'accès et tester la branche séparée. Le pilote est limité à deux références et ne nécessite aucun achat de crédits. `.netlify/` et les fichiers d'environnement privés sont ignorés par Git.
 
 ## Raccordement des sources réelles (obligatoire)
 
 La Fnac indique que la disponibilité physique doit être vérifiée pour un produit ET un magasin sélectionné : https://www.fnac.com/aide?question=comment-verifier-la-disponibilite-d-un-produit-en-magasin. Une disponibilité de livraison d'une place de marché ne prouve pas une disponibilité en rayon.
 
-Le dépôt ne contient pas de flux marchand inventé, ni de jeton privé, ni de configuration active. Confirmer pour chaque enseigne qu'une API ou un flux autorisé fournit l'inventaire exact du point de vente ; ne pas contourner les limites d'accès ou les protections anti-automatisation. Les sept enseignes de l'interface d'origine restent des enseignes prévues, pas des sources connectées.
+Le dépôt ne contient ni flux marchand inventé ni jeton privé. La configuration publique initiale figure dans `lib/source-config.mjs`, avec les preuves de validation dans `SOURCES.md`. Confirmer pour chaque enseigne qu'une API ou un flux autorisé fournit l'inventaire exact du point de vente ; ne pas contourner les limites d'accès ou les protections anti-automatisation. Les autres enseignes restent proposées à titre de catalogue ou de vérification manuelle, pas de sources connectées.
 
-Configurer `STOCK_SOURCES_JSON` comme variable privée Netlify (scope Functions). Maximum 12 sources par cycle, concurrence 4, délai réseau 6 s par appel, pour tenir dans la limite de durée de planification. **Les valeurs suivantes sont un exemple de contrat de données, pas de réelles URLs ou références Pokémon :**
+Configurer `STOCK_SOURCES_JSON` comme variable privée Netlify (scope Functions). Le pilote effectue au plus deux requêtes produit séquentielles, chacune plafonnée à 3,5 s. Le parseur accepte jusqu’à 12 sources, mais un élargissement nécessite une nouvelle validation de durée et de quota. **Les valeurs suivantes sont un exemple de contrat de données, pas de réelles URLs ou références Pokémon :**
 
 ```json
 [
@@ -65,10 +65,10 @@ Les clés VAPID sont créées automatiquement et stockées dans un Blob privé l
 
 La configuration traditionnelle par variables d'environnement (PUSH_VAPID_PUBLIC, PUSH_VAPID_PRIVATE, PUSH_VAPID_SUBJECT et PUSH_PAIRING_CODE) reste compatible, si toutes les quatre existent. Ne jamais commiter les valeurs privées. La rotation du code d'association exige une nouvelle valeur aléatoire et un nouveau vérificateur.
 
-Pour lancer la surveillance quand des sources autorisées seront disponibles, créer `netlify/functions/scan.mjs` avec `export { default } from "../../lib/scan.mjs"; export const config = { schedule: "*/5 * * * *" };`, configurer les sources et `STOCK_MONITOR_ENABLED=true`, puis redéployer avec l'accord du propriétaire.
+Le cron déployé utilise les deux références publiques définies dans `lib/source-config.mjs`. `STOCK_MONITOR_ENABLED=false` désactive les collectes ; `STOCK_SOURCES_JSON` remplace la configuration par défaut si défini. Ne pas ajouter de flux sans validation.
 
 Sur iPhone compatible Web Push (iOS 16.4 ou ultérieur), ouvrir l'URL HTTPS dans Safari, partager → Sur l'écran d'accueil, ouvrir l'icône, accéder aux réglages de PokéStock et appuyer sur Activer et tester les notifications. Donner l'autorisation iOS quand elle est affichée et utiliser le code personnel. Android : installer avec Chrome puis utiliser le même bouton. Une notification de test doit être reçue. Le dernier téléphone associé reçoit les alertes ; les abonnements sont enregistrés côté serveur et ne sont pas exposés publiquement. Les aperçus ont un espace de données distinct.
 
 ## Coûts / activation
 
-Il s'agit d'une version de développement et non d'une surveillance active. La planification toutes les cinq minutes représente 288 appels/jour (8 640 sur 30 jours). Les appels Netlify, données, publications et éventuels fournisseurs de stock consomment des quotas sur les offres à crédits : https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/. Un coût exact dépend de la durée du scan et des sources utilisées. Aucun service payant ni tâche récurrente n'a été activé par ce travail préparatoire.
+Le pilote est configuré pour une surveillance toutes les cinq minutes en production, sur deux références en ligne uniquement. La planification toutes les cinq minutes représente 288 appels/jour (8 640 sur 30 jours). Les appels Netlify, données, publications et éventuels fournisseurs de stock consomment des quotas sur les offres à crédits : https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/. Un coût exact dépend de la durée du scan et des sources utilisées. Aucun service payant supplémentaire ni achat de crédit : le cron consomme les crédits de la formule Netlify gratuite. Une fois le quota épuisé, la plateforme peut suspendre le site. Le retrait local n’est pas assimilé à un stock physique.

@@ -1,4 +1,4 @@
-const CACHE = "pokestock-shell-v4";
+const CACHE = "pokestock-shell-v5";
 const ASSETS = ["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./monitor.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -20,7 +20,7 @@ self.addEventListener("fetch", event => {
 self.addEventListener("push",event=>{
   let data={};try{data=event.data?.json()||{};}catch{}
   event.waitUntil(self.registration.showNotification(data.title||"PokéStock",{
-    body:data.body||"Une disponibilité a été vérifiée.",
+    body:data.body||"Ouvre PokéStock pour consulter les alertes.",
     icon:"./icon-192.png",badge:"./icon-192.png",tag:data.tag||"pokestock-alert",
     data:{url:"./?page=alerts"}
   }));
