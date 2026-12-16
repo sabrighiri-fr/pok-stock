@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fcf5b723-1e31-4b7d-b2bf-dee026542ed7
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a2d">
+  <meta name="description" content="PokéStock — suivi personnel des disponibilités de produits Pokémon par ville et magasin.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PokéStock">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>PokéStock</title>
+  <style>
+    :root{--bg:#f4f6fb;--paper:#fff;--ink:#172238;--muted:#758198;--line:#e6eaf1;--navy:#101a2d;--blue:#356cf6;--green:#13865b;--greenbg:#e8f7ef;--amber:#9a6400;--amberbg:#fff5df;--red:#b34141;--shadow:0 12px 32px rgba(22,35,58,.08);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:calc(78px + env(safe-area-inset-bottom))}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:0 auto;min-height:100vh;background:var(--bg)}
+    .top{background:var(--navy);color:#fff;padding:18px 18px 22px;border-radius:0 0 25px 25px}.topline{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:20px;letter-spacing:-.4px}.brand img{width:37px;height:37px}.top-pill{font-size:11px;background:#24344f;color:#c9d6ec;padding:7px 10px;border-radius:999px}.hero{margin-top:22px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#9eb0ce}.hero h1{font-size:26px;line-height:1.12;margin:7px 0 7px;letter-spacing:-.8px}.hero p{margin:0;color:#b9c5d8;font-size:13px;line-height:1.5}.city-control{margin-top:18px;display:flex;align-items:center;gap:9px;background:#202e46;padding:10px 12px;border:1px solid #34435d;border-radius:14px}.city-control .pin{font-size:18px}.city-control select{flex:1;background:transparent;color:#fff;border:0;outline:0;font-weight:700;min-width:0}.city-control select option{color:#172238}.city-control small{color:#b4c3db;font-size:10px}
+    main{padding:18px 16px 24px}.page{display:none}.page.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 13px}.section-head h2{font-size:18px;margin:0;letter-spacing:-.4px}.sub{color:var(--muted);font-size:12px;margin:5px 0 0}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:19px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(22,35,58,.03)}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.6px}.stat .foot{font-size:10px;color:var(--muted);margin-top:3px}.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:11px;box-shadow:0 4px 14px rgba(22,35,58,.025)}.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.card-title strong{font-size:14px}.card p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 9px;font-size:10px;font-weight:750;white-space:nowrap}.tag.gray{background:#eef1f6;color:#67748a}.tag.green{background:var(--greenbg);color:var(--green)}.tag.amber{background:var(--amberbg);color:var(--amber)}.tag.blue{background:#eaf0ff;color:#315ec7}.dot{width:6px;height:6px;border-radius:50%;background:currentColor}.callout{border:1px dashed #cbd4e2;background:#fbfcff;border-radius:16px;padding:16px;text-align:center}.callout .bigicon{font-size:26px}.callout h3{margin:8px 0 5px;font-size:14px}.callout p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:750;font-size:12px}.btn.primary{background:var(--blue);color:#fff}.btn.secondary{background:#edf1f8;color:#35435b}.btn.ghost{background:transparent;color:var(--blue);padding:8px}.btn.full{width:100%;margin-top:10px}.btn:disabled{opacity:.45;cursor:not-allowed}.toolbar{display:flex;gap:8px;margin-bottom:12px}.field{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;font-size:13px;color:var(--ink);outline:none}.field:focus{border-color:#9bb4ff;box-shadow:0 0 0 3px #356cf61b}.toolbar .field{min-width:0}.store-row{display:flex;align-items:center;gap:12px}.store-logo{width:42px;height:42px;border-radius:13px;background:#edf2ff;display:grid;place-items:center;font-size:19px;flex-shrink:0}.store-info{min-width:0;flex:1}.store-info strong{display:block;font-size:13px}.store-info span{display:block;color:var(--muted);font-size:11px;margin-top:4px}.store-row .tag{margin-left:auto}.product-row{display:flex;gap:11px;align-items:center}.product-pic{width:48px;height:48px;border-radius:12px;background:#f0f3f9;display:grid;place-items:center;font-size:23px;flex-shrink:0}.product-info{min-width:0;flex:1}.product-info strong{font-size:13px;display:block}.product-info small{color:var(--muted);font-size:11px;display:block;margin-top:4px}.divider{height:1px;background:var(--line);margin:12px 0}.empty{padding:25px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:6px}.chips{display:flex;gap:7px;overflow:auto;padding-bottom:5px;margin:0 0 12px}.chip{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:#fff;color:#5e6a80;padding:8px 12px;font-size:11px;font-weight:700}.chip.active{background:#eaf0ff;border-color:#cdd9ff;color:#315ec7}.bottomnav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);height:calc(70px + env(safe-area-inset-bottom));padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(15px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}.navbtn{border:0;background:none;color:#8490a4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:700}.navbtn .ico{font-size:19px;line-height:1}.navbtn.active{color:var(--blue)}.settings-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.settings-item:last-child{border:0}.settings-item strong{font-size:13px}.settings-item small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.switch{appearance:none;width:42px;height:25px;border-radius:20px;background:#d9dfeb;position:relative;outline:none;flex-shrink:0}.switch:checked{background:var(--blue)}.switch:before{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;background:white;border-radius:50%;transition:.18s}.switch:checked:before{left:20px}.modalback{position:fixed;inset:0;background:#111b2d8a;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{width:min(760px,100%);background:#fff;border-radius:23px 23px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}.modal h3{margin:0 0 15px;font-size:18px}.formrow{margin-bottom:12px}.formrow label{display:block;font-size:11px;font-weight:750;color:#5f6c82;margin-bottom:6px}.close{border:0;background:#eef1f6;border-radius:50%;width:30px;height:30px;font-size:17px}.toast{position:fixed;z-index:20;bottom:90px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#172238;color:#fff;padding:11px 15px;border-radius:12px;font-size:12px;transition:.2s;white-space:nowrap;max-width:90%}.toast.show{opacity:1;transform:translate(-50%,0)}.muted-note{font-size:10px;color:var(--muted);line-height:1.5}.installhint{background:#edf3ff;border-radius:14px;padding:12px;color:#36558f;font-size:11px;line-height:1.5;margin-top:12px}
+    @media(min-width:650px){main{padding:24px}.top{padding:22px 24px 25px}.hero h1{font-size:30px}.stats{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="topline"><div class="brand"><img src="icon.svg" alt=""><span>PokéStock</span></div><div class="top-pill">ESPACE PERSONNEL</div></div>
+    <div class="hero"><div class="eyebrow">TON RADAR POKÉMON</div><h1>Les stocks, ville par ville.</h1><p>Retrouve les disponibilités par magasin et reçois des alertes quand les sources seront connectées.</p></div>
+    <div class="city-control"><span class="pin">⌖</span><select id="citySelect" aria-label="Choisir une ville"><option>Morteau</option><option>Besançon</option><option>Pontarlier</option><option>Montbéliard</option><option>Mulhouse</option><option>Dijon</option><option>Lyon</option><option>Paris</option><option>Marseille</option><option>Autre ville…</option></select><small>VILLE</small></div>
+  </header>
+  <main>
+    <section class="page active" id="page-home">
+      <div class="stats">
+        <div class="stat"><div class="label">Produits suivis</div><strong id="statProducts">5</strong><div class="foot">Dans ton catalogue</div></div>
+        <div class="stat"><div class="label">Enseignes prévues</div><strong>7</strong><div class="foot">À connecter</div></div>
+        <div class="stat"><div class="label">Fréquence souhaitée</div><strong>5 min</strong><div class="foot">Après activation du serveur</div></div>
+        <div class="stat"><div class="label">Stocks confirmés</div><strong>—</strong><div class="foot">Sources non connectées</div></div>
+      </div>
+      <div class="section-head"><div><h2>Autour de <span id="homeCity">Morteau</span></h2><div class="sub">Magasins et disponibilités</div></div><button class="btn ghost" data-go="stores">Voir tout →</button></div>
+      <div class="callout"><div class="bigicon">📡</div><h3>Connexion aux stocks en attente</h3><p>Les magasins seront affichés ici avec leurs produits et leur disponibilité dès que les sources des enseignes seront branchées. Aucun stock fictif n'est affiché.</p></div>
+      <div class="section-head" style="margin-top:22px"><div><h2>Enseignes suivies</h2><div class="sub">Sources prévues pour la première version</div></div></div>
+      <div id="homeStores"></div>
+    </section>
+    <section class="page" id="page-stores">
+      <div class="section-head"><div><h2>Magasins</h2><div class="sub">Enseignes et points de vente à proximité</div></div></div>
+      <div class="toolbar"><input id="storeSearch" class="field" placeholder="Rechercher une enseigne…" aria-label="Rechercher une enseigne"></div>
+      <div id="storeList"></div>
+      <p class="muted-note">Les points de vente précis et leurs stocks seront chargés depuis les sources des enseignes lorsqu'une connexion fiable sera disponible. La présence d'une enseigne dans cette liste ne confirme pas un magasin ni un stock local.</p>
+    </section>
+    <section class="page" id="page-products">
+      <div class="section-head"><div><h2>Produits Pokémon</h2><div class="sub">Ton catalogue de surveillance</div></div><button class="btn primary" id="addProduct">+ Ajouter</button></div>
+      <div class="toolbar"><input id="productSearch" class="field" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"></div>
+      <div class="chips" id="categoryChips"></div>
+      <div id="productList"></div>
+    </section>
+    <section class="page" id="page-alerts">
+      <div class="section-head"><div><h2>Alertes</h2><div class="sub">Notifications sur tous les produits Pokémon</div></div><span class="tag blue">Tout Pokémon</span></div>
+      <div class="callout"><div class="bigicon">🔔</div><h3>Prêt pour les premières alertes</h3><p>Les alertes automatiques commenceront lorsque le serveur et les sources de stock seront connectés. Pour l'instant, aucune disponibilité réelle n'est récupérée.</p></div>
+      <div class="card" style="margin-top:12px"><div class="card-title"><strong>Règles d'alerte</strong><span class="tag green">Configurées</span></div><p>• Toutes les catégories Pokémon<br>• Toutes les enseignes connectées<br>• Toutes les villes sélectionnées<br>• Vérification souhaitée : toutes les 5 minutes</p></div>
+    </section>
+    <section class="page" id="page-settings">
+      <div class="section-head"><div><h2>Réglages</h2><div class="sub">Préférences de PokéStock</div></div></div>
+      <div class="card">
+        <div class="settings-item"><div><strong>Fréquence de surveillance</strong><small>Intervalle demandé au serveur</small></div><span class="tag blue">5 minutes</span></div>
+        <div class="settings-item"><div><strong>Notifications</strong><small>Tous les produits Pokémon</small></div><input id="notifyToggle" class="switch" type="checkbox" checked></div>
+        <div class="settings-item"><div><strong>Zone</strong><small>France entière</small></div><span class="tag gray">France</span></div>
+        <div class="settings-item"><div><strong>Communauté</strong><small>Aucun signalement utilisateur, aucun partage</small></div><span class="tag gray">Désactivée</span></div>
+      </div>
+      <div class="card"><div class="card-title"><strong>Installation iPhone</strong></div><p>Ouvre PokéStock dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». Une fois hébergée en HTTPS, l'application pourra être installée comme une app web.</p><div class="installhint">Cette archive est le projet de l'application. Elle doit d'abord être publiée sur un hébergement HTTPS pour être installable directement depuis Safari.</div></div>
+      <div class="card"><div class="card-title"><strong>État technique</strong><span class="tag amber">Prototype local</span></div><p>Interface prête · préférences locales · mode hors ligne de base.<br>Serveur de collecte non déployé · connecteurs marchands non branchés · notifications push non activées.</p></div>
+      <button class="btn secondary full" id="resetBtn">Réinitialiser les préférences locales</button>
+    </section>
+  </main>
+  <nav class="bottomnav" aria-label="Navigation principale">
+    <button class="navbtn active" data-page="home"><span class="ico">⌂</span>Accueil</button>
+    <button class="navbtn" data-page="stores"><span class="ico">▦</span>Magasins</button>
+    <button class="navbtn" data-page="products"><span class="ico">▣</span>Produits</button>
+    <button class="navbtn" data-page="alerts"><span class="ico">♧</span>Alertes</button>
+    <button class="navbtn" data-page="settings"><span class="ico">⚙</span>Réglages</button>
+  </nav>
+</div>
+<div class="modalback" id="modalBack"><div class="modal"><div class="card-title"><h3>Ajouter un produit</h3><button class="close" id="closeModal" aria-label="Fermer">×</button></div><form id="productForm"><div class="formrow"><label for="newName">Nom du produit</label><input id="newName" class="field" required placeholder="Ex. Coffret Pokémon…"></div><div class="formrow"><label for="newCategory">Catégorie</label><select id="newCategory" class="field"><option>ETB</option><option>Display</option><option>Booster</option><option>Coffret</option><option>Collection</option><option>Accessoire</option><option>Autre</option></select></div><button class="btn primary full" type="submit">Ajouter à ma surveillance</button></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const STORE_NAMES = [
+    ['Fnac','Culture & loisirs','📚'],['Micromania','Jeux vidéo & cartes','🎮'],['Cultura','Culture & loisirs','🎨'],['E.Leclerc','Grande distribution','🛒'],['Carrefour','Grande distribution','🏬'],['Amazon','Vente en ligne','📦'],['Pokémon Center','Boutique officielle','⚡']
+  ];
+  const DEFAULT_PRODUCTS = [
+    {id:'p1',name:'Produits Pokémon 30 ans',category:'Coffret',tracked:true},
+    {id:'p2',name:'Évolutions Prismatiques',category:'ETB',tracked:true},
+    {id:'p3',name:'Méga-Évolution',category:'Display',tracked:true},
+    {id:'p4',name:'Boosters Pokémon',category:'Booster',tracked:true},
+    {id:'p5',name:'Coffrets collection',category:'Collection',tracked:true}
+  ];
+  const $ = (s,root=document) => root.querySelector(s);
+  const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+  const load = (key,fallback) => {try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
+  let products = load('pokestock_products',DEFAULT_PRODUCTS);
+  let city = load('pokestock_city','Morteau');
+  let category = 'Tout';
+  let toastTimer;
+  const save = () => {localStorage.setItem('pokestock_products',JSON.stringify(products));localStorage.setItem('pokestock_city',JSON.stringify(city));};
+  const toast = msg => {const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)};
+  const safe = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const setCity = value => {
+    if(value==='Autre ville…'){
+      const entered=prompt('Quelle ville veux-tu suivre ?');
+      if(!entered||!entered.trim()) {$('#citySelect').value=city;return;}
+      value=entered.trim();
+      const exists=[...$('#citySelect').options].some(o=>o.value.toLowerCase()===value.toLowerCase());
+      if(!exists){const opt=document.createElement('option');opt.value=value;opt.textContent=value;$('#citySelect').insertBefore(opt,$('#citySelect').lastElementChild);}
+    }
+    city=value;$('#citySelect').value=city;$('#homeCity').textContent=city;save();toast('Ville sélectionnée : '+city);
+  };
+  const renderStores = () => {
+    const q=($('#storeSearch')?.value||'').toLowerCase();
+    const html=STORE_NAMES.filter(s=>s[0].toLowerCase().includes(q)).map(s=>`<div class="card"><div class="store-row"><div class="store-logo">${s[2]}</div><div class="store-info"><strong>${safe(s[0])}</strong><span>${safe(s[1])} · ${safe(city)} et France entière</span></div><span class="tag gray">À connecter</span></div><div class="divider"></div><div class="muted-note">Pas encore de données de stock connectées pour cette enseigne.</div></div>`).join('');
+    $('#storeList').innerHTML=html||'<div class="empty">Aucune enseigne trouvée.</div>';
+  };
+  const renderHomeStores = () => $('#homeStores').innerHTML=STORE_NAMES.slice(0,4).map(s=>`<div class="card"><div class="store-row"><div class="store-logo">${s[2]}</div><div class="store-info"><strong>${safe(s[0])}</strong><span>${safe(s[1])}</span></div><span class="tag gray">À connecter</span></div></div>`).join('');
+  const renderProducts = () => {
+    const q=($('#productSearch')?.value||'').toLowerCase();
+    const cats=['Tout','ETB','Display','Booster','Coffret','Collection','Accessoire','Autre'];
+    $('#categoryChips').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');
+    const arr=products.filter(p=>(category==='Tout'||p.category===category)&&p.name.toLowerCase().includes(q));
+    $('#productList').innerHTML=arr.length?arr.map(p=>`<div class="card"><div class="product-row"><div class="product-pic">🃏</div><div class="product-info"><strong>${safe(p.name)}</strong><small>${safe(p.category)} · ${p.tracked?'Surveillance activée':'En pause'}</small></div><button class="btn ${p.tracked?'secondary':'primary'}" data-track="${safe(p.id)}">${p.tracked?'Suivi ✓':'Suivre'}</button></div><div class="divider"></div><div class="card-title"><span class="muted-note">Disponibilité des magasins</span><span class="tag gray">Non renseignée</span></div></div>`).join(''):'<div class="empty"><b>Aucun produit trouvé</b>Essaie une autre recherche ou ajoute un produit.</div>';
+    $('#statProducts').textContent=products.filter(p=>p.tracked).length;
+  };
+  const navigate = page => {$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='stores')renderStores();if(page==='products')renderProducts();window.scrollTo({top:0,behavior:'smooth'});};
+  $('#citySelect').value=city;$('#homeCity').textContent=city;renderHomeStores();renderStores();renderProducts();
+  $('#citySelect').addEventListener('change',e=>setCity(e.target.value));
+  $$('.navbtn').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+  $$('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
+  $('#storeSearch').addEventListener('input',renderStores);
+  $('#productSearch').addEventListener('input',renderProducts);
+  $('#categoryChips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;renderProducts();}});
+  $('#productList').addEventListener('click',e=>{const b=e.target.closest('[data-track]');if(!b)return;const p=products.find(x=>x.id===b.dataset.track);if(p){p.tracked=!p.tracked;save();renderProducts();toast(p.tracked?'Produit ajouté à la surveillance':'Surveillance mise en pause');}});
+  $('#addProduct').addEventListener('click',()=>{$('#modalBack').classList.add('show');$('#newName').focus();});
+  $('#closeModal').addEventListener('click',()=>$('#modalBack').classList.remove('show'));
+  $('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')$('#modalBack').classList.remove('show');});
+  $('#productForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#newName').value.trim();if(!name)return;products.unshift({id:'p'+Date.now(),name,category:$('#newCategory').value,tracked:true});save();$('#newName').value='';$('#modalBack').classList.remove('show');renderProducts();navigate('products');toast('Produit ajouté à ta surveillance');});
+  $('#notifyToggle').checked=load('pokestock_notifications',true);
+  $('#notifyToggle').addEventListener('change',e=>{localStorage.setItem('pokestock_notifications',JSON.stringify(e.target.checked));toast(e.target.checked?'Préférence notifications activée':'Préférence notifications désactivée');});
+  $('#resetBtn').addEventListener('click',()=>{if(confirm('Réinitialiser les produits et préférences enregistrés sur cet appareil ?')){localStorage.removeItem('pokestock_products');localStorage.removeItem('pokestock_city');localStorage.removeItem('pokestock_notifications');products=DEFAULT_PRODUCTS;city='Morteau';$('#citySelect').value=city;$('#homeCity').textContent=city;$('#notifyToggle').checked=true;renderProducts();renderStores();toast('Préférences réinitialisées');}});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+})();
+</script>
+</body>
+</html>
