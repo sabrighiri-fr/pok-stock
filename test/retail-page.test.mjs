@@ -32,3 +32,25 @@ test('collectSource adds timestamp, no third-party or invented delivery price',a
  const row=await collectSource(auchan,async()=>new Response(au(true)));
  assert.equal(row.status,'in_stock');assert.equal(row.thirdParty,false);assert.equal(row.totalCents,null);assert.equal(row.itemPriceCents,3499);assert.equal(row.scope,'online');assert.equal(row.store,null);
 });
+const cultura=defaultSources[4];
+function culturaFixture(front,ld,opts={}){
+ const price=opts.directPrice??19.99;
+ const product={type_id:'simple',sku:cultura.sku,name:'Produit Pokémon',url_key:new URL(cultura.publicUrl).pathname.slice(3,-5),price_range:{minimum_price:{final_price:{value:price,currency:'EUR'}}},stock_item_extra:{front_availability:front,offer:[{qty:10000}]},mp_info:{offers:opts.offers??null},...opts.override};
+ const page={version:2,current:product,new:{total_count:1,items:[product]},used:{total_count:0}};
+ const encode=x=>JSON.stringify(x).replaceAll('&','&amp;').replaceAll('"','&quot;');
+ const jsonld={'@type':'Product',name:product.name,url:cultura.publicUrl,offers:{'@type':'Offer',url:cultura.publicUrl,priceCurrency:'EUR',price:opts.ldPrice??price,availability:'https://schema.org/'+ld}};
+ return '<div>'+encode(page)+'</div><script type="application/ld+json" id="cultura-product-jsonld">'+JSON.stringify(jsonld)+'</script>';
+}
+test('Cultura separates own online offer from marketplace, never uses store inventory placeholders',()=>{
+ const mp=[{product_sku:cultura.sku,shop:{name:'Tiers'},price:23.79,total_price:31.78}];
+ const negative=inspectRetailPage(culturaFixture('unavailable','InStock',{offers:mp,ldPrice:23.79}),cultura);
+ assert.equal(negative.status,'out_of_stock');assert.equal(negative.itemPriceCents,1999);assert.equal(negative.thirdParty,false);assert.equal(negative.quantity,undefined);assert.equal(negative.totalCents,null);
+ assert.equal(inspectRetailPage(culturaFixture('mag_only','InStoreOnly'),cultura).status,'out_of_stock');
+ assert.equal(inspectRetailPage(culturaFixture('available','InStock'),cultura).status,'in_stock');
+ assert.equal(inspectRetailPage(culturaFixture('available','InStock',{offers:[{product_sku:cultura.sku,shop:{name:'Tiers'},price:19.99}]}),cultura).status,'unknown');
+ assert.equal(inspectRetailPage(culturaFixture('unavailable','InStock',{ldPrice:25}),cultura).status,'unknown');
+ assert.equal(inspectRetailPage(culturaFixture('other','InStock'),cultura).status,'unknown');
+ assert.equal(inspectRetailPage(culturaFixture('available','OutOfStock'),cultura).status,'unknown');
+ assert.equal(inspectRetailPage(culturaFixture('available','InStock',{override:{sku:'wrong'}}),cultura).status,'unknown');
+ assert.throws(()=>sourcesFrom(JSON.stringify([{...cultura,url:'https://example.com/p',publicUrl:'https://example.com/p'}])));
+});

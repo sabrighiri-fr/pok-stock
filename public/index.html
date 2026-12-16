@@ -127,7 +127,9 @@
   };
   const directoryStatus = retailer => {
     const matching=observedRows.filter(r=>directory.normalize(r.retailer)===directory.normalize(retailer.name));
-    if(matching.some(r=>r.status==='in_stock'||r.status==='out_of_stock'||r.status==='pre_order'))return ['Vérifiée','green'];
+    const known=matching.filter(r=>['in_stock','out_of_stock','pre_order'].includes(r.status));
+    if(known.some(r=>r.scope==='store'))return ['Magasin vérifié','green'];
+    if(known.length)return ['Web : '+known.length+'/'+matching.length+' réf.','green'];
     if(matching.some(r=>/suspendue|refusé/i.test(r.error||'')))return ['Accès suspendu','amber'];
     if(matching.length)return ['Non vérifiée','amber'];
     return ['À raccorder','gray'];
