@@ -1,4 +1,4 @@
-const CACHE = "pokestock-shell-v2";
+const CACHE = "pokestock-shell-v3";
 const ASSETS = ["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./monitor.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

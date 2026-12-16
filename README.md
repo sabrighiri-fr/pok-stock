@@ -8,8 +8,10 @@ Application web personnelle de suivi des stocks Pokémon par ville et magasin. L
 - Interface stock local / vente en ligne, source cliquable, heure de vérification, état inconnu en cas d'erreur ou de donnée vieille de 15 minutes.
 - Fonction Netlify planifiée, `*/5 * * * *` (12 vérifications par heure), désactivée par défaut à l'aide de `STOCK_MONITOR_ENABLED`.
 - Collecte de données de disponibilité réellement déclarées par une source autorisée : flux JSON documenté ou données structurées JSON-LD d'une offre précise. Aucun endpoint marchand supposé ni résultat fictif.
+- Exclusion systématique des vendeurs tiers, sauf prix total TTC (livraison en France comprise) strictement identique au prix officiel observé sur la même référence. Si le prix officiel ou les frais sont inconnus, aucune exception.
+- Zone de départ : Morteau et les points de vente géolocalisés à 40 km à vol d’oiseau (centre public de la commune), plus les offres en ligne.
 - Notification Web Push standard (VAPID), code d'association personnel, un seul téléphone associé, test envoyé lors de l'inscription, préférence de ville synchronisée, désinscription. Une disponibilité confirmée peut générer une alerte ; pas de doublon après un succès de notification tant qu'une rupture certaine n'a pas été confirmée. Un échec de collecte ne constitue pas une rupture.
-- 11 tests automatisés de logique de stock et de validation push. Le test serveur distant et la réception sur un téléphone nécessitent un déploiement et une association réels.
+- 14 tests automatisés de logique de stock, prix, zone et validation push. Le test serveur distant et la réception sur un téléphone nécessitent un déploiement et une association réels.
 
 ## Installation locale (sans connexion marchande)
 
@@ -53,7 +55,9 @@ Configurer `STOCK_SOURCES_JSON` comme variable privée Netlify (scope Functions)
 
 Pour une page JSON-LD autorisée, utiliser `kind: "jsonld"` et ajouter `seller` (nom exact du vendeur). Le produit doit porter le SKU/GTIN correspondant et une offre propre. Pour un point de vente, l'offre doit en plus contenir un lieu `availableAtOrFrom` qui porte l'identifiant, le nom et la ville exacts, ainsi qu'une quantité `inventoryLevel.value` cohérente. Sans ces informations, le statut reste inconnu.
 
-Pour la vente en ligne, `scope: "online"` et aucune donnée de magasin ne sont nécessaires. L'offre est étiquetée en ligne, jamais magasin. Faire une collecte manuelle de test après configuration, comparer chaque résultat au site marchand en sélectionnant le magasin exact, vérifier les conditions d'accès, puis seulement activer le cron.
+Pour la vente en ligne, `scope: "online"` et aucune donnée de magasin ne sont nécessaires. Indiquer `seller` comme nom exact du vendeur officiel ; le flux doit transmettre le vendeur effectif (`seller`), la devise EUR, le prix TTC et les frais (`price`, `shippingPrice`), ou `totalPrice` TTC livraison France incluse. En JSON-LD le vendeur exact, le prix/devises et le tarif d'expédition explicite vers la France sont exigés pour autoriser un tiers, et comparés à l'offre officielle du même SKU observée simultanément. Un tiers plus cher, moins cher, ou sans prix total établi est écarté ; si égalité vérifiée, son identité est affichée. Le vendeur officiel reste prioritaire. L'offre est étiquetée en ligne, jamais magasin.
+
+Pour les magasins proches de Morteau, fournir `latitude` et `longitude` du point de vente vérifiées auprès du marchand ; une distance à vol d’oiseau de 40 km maximum est calculée depuis le centre public de Morteau ([GeoNames](https://www.geonames.org/2991692)). Sans coordonnées vérifiées, seul un magasin dans la commune sélectionnée est inclus ; aucune ville n’est renommée. Faire une collecte manuelle de test après configuration, comparer chaque résultat au site marchand en sélectionnant le magasin exact, vérifier les conditions d'accès, puis seulement activer le cron.
 
 ## Notifications personnelles
 

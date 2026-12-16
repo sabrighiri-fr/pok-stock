@@ -9,3 +9,7 @@ Les tests ci-dessous ont été réalisés une seule fois (lecture publique), pas
 | Micromania, E.Leclerc, Carrefour, Amazon, Pokémon Center | Sources non validées à ce stade. | Non connectées. Ne pas afficher de disponibilité présumée. |
 
 Le connecteur sait analyser les offres JSON-LD explicites et les flux autorisés avec SKU/GTIN, identifiant du magasin et observation récente. Il retourne **inconnu** si ces preuves sont absentes. Une offre d'un vendeur partenaire ou un stock en ligne ne démontre pas une disponibilité physique.
+
+## Contrôle complémentaire E.Leclerc
+
+La fiche publique [Pack 2 boosters](https://www.e.leclerc/fp/pokemon-pack-2-boosters-blister-0196214134591) a répondu HTTP 200 et fourni le SKU/GTIN exact et une offre structurée InStock de Stock e-commerce, vendeur tiers. Aucun prix total du vendeur officiel ni stock de magasin exact n’était confirmé dans les données structurées consultées. Avec la règle du propriétaire, cette offre est exclue. Ce contrôle ponctuel ne vaut ni autorisation de collecte régulière ni confirmation de stock local.

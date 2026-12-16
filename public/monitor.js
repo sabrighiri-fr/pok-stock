@@ -3,6 +3,7 @@
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm = s=>String(s??"").normalize("NFKC").toLowerCase().trim();
+  const inLocalZone = r => r.scope==="store"&&(norm(r.city)===norm(city())||(norm(city())==="morteau"&&typeof r.distanceFromMorteauKm==="number"&&r.distanceFromMorteauKm<=40));
   const city = ()=>$('#citySelect')?.value || "Morteau";
   const safeURL = value => { try { const u=new URL(value);return u.protocol==="https:"?u.href:null; } catch{return null;} };
   const time = iso => {const t=new Date(iso);return Number.isFinite(t.getTime())?t.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"non vérifiée";};
@@ -23,11 +24,14 @@
     const labels={in_stock:["En stock","green"],out_of_stock:["Rupture","red"],unknown:["Non vérifié","gray"]};
     const [label,color]=labels[row.status]||labels.unknown;
     const url=safeURL(row.url);
-    return '<div class="card"><div class="card-title"><strong>'+esc(row.product)+'</strong><span class="tag '+color+'">'+label+'</span></div><p class="stock-place">'+esc(row.retailer)+' · '+esc(row.scope==="store"?row.store+" — "+row.city:"Vente en ligne, pas un stock magasin")+'</p><p class="live-timestamp">Vérifié : '+esc(time(row.checkedAt))+'</p>'+(row.error?'<p>'+esc(row.error)+'</p>':'')+(url?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Voir la source officielle ↗</a></p>':'')+'</div>';
+    const price=Number.isSafeInteger(row.totalCents)?new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(row.totalCents/100):null;
+    const seller=row.seller?'<p>Vendu par <strong>'+esc(row.seller)+'</strong>'+(row.thirdParty?' · vendeur tiers, prix total identique au vendeur officiel':' · vendeur officiel')+'</p>':'';
+    const priceLine=price?'<p>Prix total vérifié : '+esc(price)+'</p>':'';
+    return '<div class="card"><div class="card-title"><strong>'+esc(row.product)+'</strong><span class="tag '+color+'">'+label+'</span></div><p class="stock-place">'+esc(row.retailer)+' · '+esc(row.scope==="store"?row.store+" — "+row.city+(norm(city())==="morteau"&&typeof row.distanceFromMorteauKm==="number"?" · "+row.distanceFromMorteauKm+" km":""):"Vente en ligne, pas un stock magasin")+'</p>'+seller+priceLine+'<p class="live-timestamp">Vérifié : '+esc(time(row.checkedAt))+'</p>'+(row.error?'<p>'+esc(row.error)+'</p>':'')+(url?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Voir la source officielle ↗</a></p>':'')+'</div>';
   }
   function render(){
     const rows=Array.isArray(snapshot.rows)?snapshot.rows:[];
-    const local=rows.filter(r=>r.scope==="store"&&norm(r.city)===norm(city()));
+    const local=rows.filter(inLocalZone);
     const online=rows.filter(r=>r.scope==="online");
     const confirmed=local.filter(r=>r.status==="in_stock");
     const last=snapshot.checkedAt?'<p>Dernière collecte : '+esc(time(snapshot.checkedAt))+'</p>':'';
@@ -39,11 +43,11 @@
     const home=$("#monitorHome");home.className="live-list"+(local.length?"":" callout");
     home.innerHTML=local.length?local.map(card).join(""):'<h3>Stock local</h3><p>'+esc(message())+'</p>'+last;
     const stores=$("#monitorStores");stores.className="live-list";
-    stores.innerHTML='<div class="section-head"><h2>Stocks à '+esc(city())+'</h2></div>'+
+    stores.innerHTML='<div class="section-head"><h2>Stocks à '+esc(city())+(norm(city())==="morteau"?" et sur 40 km":"")+'</h2></div>'+
       (local.length?local.map(card).join(""):'<div class="callout"><p>'+esc(message())+'</p></div>')+
       '<div class="section-head" style="margin-top:16px"><h2>Stocks en ligne</h2></div>'+
       (online.length?online.map(card).join(""):'<div class="callout"><p>Pas de disponibilité en ligne vérifiée.</p></div>');
-    const inStock=rows.filter(r=>r.status==="in_stock"&&(r.scope==="online"||norm(r.city)===norm(city())));
+    const inStock=rows.filter(r=>r.status==="in_stock"&&(r.scope==="online"||inLocalZone(r)));
     const alert=$("#monitorAlerts");alert.className="live-list"+(inStock.length?"":" callout");
     alert.innerHTML=inStock.length?'<p class="sub">Disponibilités confirmées actuellement</p>'+inStock.map(card).join(""):'<h3>Aucune disponibilité confirmée</h3><p>'+esc(message())+'</p>';
   }

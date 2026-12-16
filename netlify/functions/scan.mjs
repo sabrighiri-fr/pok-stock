@@ -24,6 +24,7 @@ export default async (req, context) => {
         await sendPush(registration.subscription,{
           title:"PokéStock — disponibilité confirmée",
           body:first.product+" · "+first.retailer+" · "+(first.scope==="store"?first.store+" ("+first.city+")":"en ligne")+
+            (first.thirdParty?" · "+first.seller+" (prix égal)":"") +
             (state.eligible.length>1?" · +"+(state.eligible.length-1)+" autre(s)":""),
           url:"./?page=alerts",tag:"pokestock-stock"
         });
