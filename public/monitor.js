@@ -3,7 +3,8 @@
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm = s=>String(s??"").normalize("NFKC").toLowerCase().trim();
-  const inLocalZone = r => r.scope==="store"&&(norm(r.city)===norm(city())||(norm(city())==="morteau"&&typeof r.distanceFromMorteauKm==="number"&&r.distanceFromMorteauKm<=40));
+  const cityNorm = s=>norm(s).normalize("NFKD").replace(/\p{M}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
+  const inLocalZone = r => r.scope==="store"&&(cityNorm(r.city)===cityNorm(city())||(norm(city())==="morteau"&&typeof r.distanceFromMorteauKm==="number"&&r.distanceFromMorteauKm<=40));
   const city = ()=>$('#citySelect')?.value || "Morteau";
   const safeURL = value => { try { const u=new URL(value);return u.protocol==="https:"?u.href:null; } catch{return null;} };
   const time = iso => {const t=new Date(iso);return Number.isFinite(t.getTime())?t.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"non vérifiée";};
@@ -23,7 +24,7 @@
   }
   const localDirectory=globalThis.PokeStockLocal;
   const labels={in_stock:["En stock","green"],out_of_stock:["Rupture","red"],pre_order:["Précommande","blue"],unknown:["Non vérifié","gray"]};
-  const badge=row=>{const [label,color]=labels[row.status]||labels.unknown;return '<span class="tag '+color+'"><span class="dot"></span>'+label+'</span>';};
+  const badge=row=>{const [label,color]=row.status==='in_stock'&&row.limited?['Stock limité','green']:labels[row.status]||labels.unknown;return '<span class="tag '+color+'"><span class="dot"></span>'+label+'</span>';};
   const available=r=>r.status==='in_stock'||r.status==='pre_order';
   const money=n=>Number.isSafeInteger(n)?new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n/100):null;
   const priceLine=r=>money(r.totalCents)?'Prix total vérifié : '+money(r.totalCents):money(r.itemPriceCents)?'Prix article : '+money(r.itemPriceCents)+' (livraison non comprise)':'Prix non vérifié';
@@ -66,7 +67,23 @@
   }
   function render(){
     const rows=Array.isArray(snapshot.rows)?snapshot.rows:[];
+    const national=rows.filter(r=>r.scope==='store');
     const local=rows.filter(inLocalZone),online=rows.filter(r=>r.scope==='online');
+    const options=$('#citySelect');
+    for(const c of [...new Set(national.map(r=>r.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'))){
+      if(![...options.options].some(o=>cityNorm(o.value)===cityNorm(c))){
+        const opt=document.createElement('option');opt.value=c;opt.textContent=c;options.insertBefore(opt,options.lastElementChild);
+      }
+    }
+    const verified=national.filter(r=>r.status!=='unknown');
+    const outlets=new Set(verified.map(r=>r.retailer+'|'+r.storeId)).size;
+    const cities=new Set(verified.map(r=>cityNorm(r.city))).size;
+    text('#nationalCoverage',outlets+' magasin(s) avec stock vérifiable · '+cities+' ville(s) · alertes limitées à ta ville et aux offres en ligne.');
+    const search=cityNorm($('#stockSearch')?.value);
+    const matches=r=>!search||cityNorm([r.product,r.retailer,r.city,r.store,r.category].join(' ')).includes(search);
+    const all=$('#allCities')?.checked;
+    const displayed=(all?national:local).filter(matches).sort((a,b)=>Number(available(b))-Number(available(a)));
+    const onlineDisplayed=online.filter(matches).sort((a,b)=>Number(available(b))-Number(available(a)));
     const confirmed=local.filter(r=>r.status==='in_stock');
     const last=snapshot.checkedAt?'<p>Dernière collecte : '+esc(time(snapshot.checkedAt))+'</p>':'';
     text('#statSources',String(snapshot.sourcesConfigured??0));
@@ -79,7 +96,7 @@
     const onlineCards=online.length?online.map(card).join(''):'<div class="callout"><p>Pas de disponibilité en ligne vérifiée.</p></div>';
     $('#monitorOnline').innerHTML=onlineCards;
     const stores=$('#monitorStores');stores.className='live-list';
-    stores.innerHTML='<div class="section-head"><h2>Stocks à '+esc(city())+(norm(city())==='morteau'?' et sur 40 km':'')+'</h2></div>'+(local.length?local.map(card).join(''):'<div class="callout"><p>'+esc(message())+'</p></div>')+'<div class="section-head" style="margin-top:16px"><h2>Stocks en ligne</h2></div>'+onlineCards;
+    stores.innerHTML='<div class="section-head"><h2>'+ (all?'Stocks en France':'Stocks à '+esc(city())+(norm(city())==='morteau'?' et sur 40 km':''))+'</h2></div>'+(displayed.length?displayed.map(card).join(''):'<div class="callout"><p>'+esc(search?'Aucun résultat pour cette recherche.':message())+'</p></div>')+'<div class="section-head" style="margin-top:16px"><h2>Stocks en ligne</h2></div>'+(onlineDisplayed.length?onlineDisplayed.map(card).join(''):'<div class="callout"><p>Aucun résultat en ligne pour cette recherche.</p></div>');
     renderLocal(local);
     const inStock=rows.filter(r=>available(r)&&(r.scope==='online'||inLocalZone(r)));
     const events=(Array.isArray(snapshot.events)?snapshot.events:[]).filter(e=>e.scope==='online'||inLocalZone(e));
@@ -91,6 +108,8 @@
     window.PokeStockMap?.update(local,city());
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-stock-detail]');if(b){showDetail(b.dataset.stockDetail);return;}if(e.target.closest('[data-local-map]')){document.querySelector('[data-page=stores]').click();requestAnimationFrame(()=>$('#localStores').scrollIntoView({behavior:'smooth'}));}});
+  $('#stockSearch')?.addEventListener('input',render);
+  $('#allCities')?.addEventListener('change',render);
   $('#closeStockDetail').addEventListener('click',hideDetail);
   $('#stockDetailBack').addEventListener('click',e=>{if(e.target.id==='stockDetailBack')hideDetail();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selectedStock)hideDetail();});

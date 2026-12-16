@@ -7,8 +7,8 @@ runInNewContext(readFileSync(new URL('../public/retailers.js',import.meta.url),'
 const d=ctx.PokeStockDirectory;
 test('all requested major retailers and expanded directory',()=>{
  for(const name of ['Intermarché','Carrefour','JouéClub','La Grande Récré','E.Leclerc','Auchan','Smyths Toys','Monoprix','Cdiscount'])assert.ok(d.retailers.some(r=>r.name===name),name);
- assert.equal(d.retailers.length,22);
- assert.equal(new Set(d.retailers.map(r=>r.name)).size,22);
+ assert.equal(d.retailers.length,24);
+ assert.equal(new Set(d.retailers.map(r=>r.name)).size,24);
  assert.ok(d.retailers.every(r=>new URL(r.url).protocol==='https:'&&d.groups.includes(r.group)));
 });
 test('search ignores accents, spaces, and common spelling variations',()=>{

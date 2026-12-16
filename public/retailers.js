@@ -19,6 +19,8 @@
     entry('Philibert',groups[3],'https://www.philibertnet.com/fr/212-pokemon'),
     entry('Playin',groups[3],'https://www.play-in.com/','play-in magic bazar'),
     entry('UltraJeux',groups[3],'https://www.ultrajeux.com/cat-0-4-15-pokemon-booster-francais.html','ultra jeux'),
+    entry('Le Temple du Jeu',groups[3],'https://www.letempledujeu.fr/rubrique17.html','temple du jeu','Disponibilités par boutique pour les références suivies'),
+    entry('UNIPOP',groups[3],'https://uni-pop.fr/','uni pop la défense châtelet','Deux boutiques en Île-de-France'),
     entry('Le Coin des Barons',groups[3],'https://lecoindesbarons.com/nos-boutiques/'),
     entry('Ça joue !',groups[3],'https://www.morteau-cadeaux.fr/magasin/ca-joue','ca joue morteau','Morteau · stock à demander sur place'),
     entry('Aux Trois Koalas',groups[3],'https://www.auxtroiskoalas.fr/shop','maiche','Maîche · retrait sur rendez-vous, pas de magasin ouvert'),

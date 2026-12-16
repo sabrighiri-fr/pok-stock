@@ -7,8 +7,8 @@ const now=Date.parse('2026-12-16T14:10:00Z');
 const [a,b]=defaultSources;
 const robot=txt=>new Response(txt,{headers:{'Content-Type':'text/plain'}});
 const page=(s,availability='InStock')=>`<script type="application/ld+json">${JSON.stringify({'@type':'Product',sku:s.sku,offers:{'@type':'Offer',price:19.99,priceCurrency:'EUR',availability,seller:{name:s.seller}}})}</script>`;
-test('pilot targets exact online references, not physical shops',()=>{
- assert.equal(monitorConfig().sources.length,8);
+test('pilot includes exact online and multi-store references',()=>{
+ assert.equal(monitorConfig().sources.length,12);
  const row=inspectJsonLd(page(b),b);
  assert.equal(row.status,'in_stock');assert.equal(row.seller,b.seller);assert.equal(row.itemPriceCents,1999);assert.equal(row.totalCents,null);
 });
